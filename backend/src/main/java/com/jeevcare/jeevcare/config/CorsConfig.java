@@ -1,4 +1,6 @@
-package YOUR_MAIN_PACKAGE.config;
+package com.jeevcare.jeevcare.config;
+
+
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
