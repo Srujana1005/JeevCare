@@ -41,6 +41,14 @@ public class PatientController {
     public ResponseEntity<Patient> getPatientById(@PathVariable Long id) {
         return ResponseEntity.ok(patientService.getPatientById(id));
     }
+    @GetMapping("/code/{patientCode}")
+    public ResponseEntity<Patient> getPatientByPatientCode(
+            @PathVariable String patientCode) {
+
+        return ResponseEntity.ok(
+                patientService.getPatientByPatientCode(patientCode)
+        );
+    }
 
     @PostMapping
     public ResponseEntity<Patient> addPatient(@Valid @RequestBody Patient patient) {

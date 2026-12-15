@@ -25,6 +25,10 @@ public class Patient {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // Permanent unique patient identifier
+    @Column(name = "patient_code", unique = true)
+    private String patientCode;
+
     @NotBlank(message = "Patient name is required")
     @Size(max = 100, message = "Name cannot exceed 100 characters")
     @Pattern(regexp = "^[a-zA-Z ]+$", message = "Name must contain letters only")
@@ -71,6 +75,14 @@ public class Patient {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public String getPatientCode() {
+        return patientCode;
+    }
+
+    public void setPatientCode(String patientCode) {
+        this.patientCode = patientCode;
     }
 
     public String getName() {
