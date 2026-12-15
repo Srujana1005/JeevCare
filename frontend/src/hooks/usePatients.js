@@ -9,6 +9,24 @@ import {
   dischargePatient as dischargePatientApi,
 } from "../services/patientService";
 
+function getErrorMessage(err, fallback) {
+  const data = err.response?.data;
+
+  if (typeof data === "string") return data;
+  if (data?.message) return data.message;
+  if (data?.error) return data.error;
+
+  if (data && typeof data === "object") {
+    const firstError = Object.values(data).find(
+      (value) => typeof value === "string"
+    );
+
+    if (firstError) return firstError;
+  }
+
+  return fallback;
+}
+
 function usePatients() {
   const [patients, setPatients] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -20,11 +38,9 @@ function usePatients() {
       setError("");
 
       const response = await getAllPatients();
-      setPatients(response.data);
+      setPatients(response.data || []);
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Unable to load patient records."
-      );
+      setError(getErrorMessage(err, "Unable to load patient records."));
     } finally {
       setLoading(false);
     }
@@ -41,10 +57,9 @@ function usePatients() {
       await fetchPatients();
       return true;
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Unable to register patient."
-      );
-      return false;
+      const message = getErrorMessage(err, "Unable to register patient.");
+      setError(message);
+      throw err;
     }
   };
 
@@ -55,10 +70,9 @@ function usePatients() {
       await fetchPatients();
       return true;
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Unable to update patient."
-      );
-      return false;
+      const message = getErrorMessage(err, "Unable to update patient.");
+      setError(message);
+      throw err;
     }
   };
 
@@ -69,9 +83,7 @@ function usePatients() {
       await fetchPatients();
       return true;
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Unable to delete patient."
-      );
+      setError(getErrorMessage(err, "Unable to delete patient."));
       return false;
     }
   };
@@ -83,9 +95,7 @@ function usePatients() {
       await fetchPatients();
       return true;
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Unable to discharge patient."
-      );
+      setError(getErrorMessage(err, "Unable to discharge patient."));
       return false;
     }
   };
@@ -108,9 +118,7 @@ function usePatients() {
       await fetchPatients();
       return true;
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Unable to admit patient."
-      );
+      setError(getErrorMessage(err, "Unable to admit patient."));
       return false;
     }
   };

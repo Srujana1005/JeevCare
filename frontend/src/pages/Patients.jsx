@@ -1,85 +1,186 @@
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Plus, Users } from "lucide-react";
 import { toast } from "sonner";
-
 
 import PatientFilters from "../components/patients/PatientFilters";
 import PatientTable from "../components/patients/PatientTable";
 import PatientForm from "../components/patients/PatientForm";
 import PatientDetails from "../components/patients/PatientDetails";
-import ReadmissionForm from "../components/admissions/ReadmissionForm";
 
 import usePatients from "../hooks/usePatients";
 
+const getText = (value) => {
+  if (!value) return "";
+
+  if (typeof value === "string" || typeof value === "number") {
+    return String(value);
+  }
+
+  return value.name || value.departmentName || value.wardName || "";
+};
+
 function Patients() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const {
     patients,
     loading,
     error,
-    fetchPatients,
     createPatient,
     editPatient,
     removePatient,
-    dischargePatientRecord,
   } = usePatients();
 
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("ALL");
+  const [ward, setWard] = useState("ALL");
+  const [department, setDepartment] = useState("ALL");
+  const [doctor, setDoctor] = useState("ALL");
+
   const [showForm, setShowForm] = useState(false);
   const [selectedPatient, setSelectedPatient] = useState(null);
   const [editingPatient, setEditingPatient] = useState(null);
-  const [readmittingPatient, setReadmittingPatient] = useState(null);
 
+  // Receive patient selected from Navbar search
+  useEffect(() => {
+    const selectedPatientId = location.state?.selectedPatientId;
+    const initialSearch = location.state?.search;
+
+    if (initialSearch) {
+      setSearch(initialSearch);
+    }
+
+    if (selectedPatientId == null || loading) return;
+
+    const patient = patients.find(
+      (item) => String(item.id) === String(selectedPatientId)
+    );
+
+    if (patient) {
+      setSelectedPatient(patient);
+    }
+
+    navigate(location.pathname, {
+      replace: true,
+      state: null,
+    });
+  }, [location.state, location.pathname, navigate, patients, loading]);
+
+  // Generate filter options from patient records
+  const filterOptions = useMemo(() => {
+    const uniqueValues = (key) =>
+      [...new Set(
+        patients
+          .map((patient) => getText(patient[key]).trim())
+          .filter(Boolean)
+      )].sort((a, b) => a.localeCompare(b));
+
+    return {
+      wards: uniqueValues("ward"),
+      departments: uniqueValues("department"),
+      doctors: uniqueValues("doctor"),
+    };
+  }, [patients]);
+
+  // Filter patient records
   const filteredPatients = useMemo(() => {
     return patients.filter((patient) => {
-      const searchTerm = search.toLowerCase();
+      const searchTerm = search.trim().toLowerCase();
+
+      const patientWard = getText(patient.ward);
+      const patientDepartment = getText(patient.department);
+      const patientDoctor = getText(patient.doctor);
+
+      const searchableFields = [
+        patient.patientCode,
+        patient.name,
+        patientDepartment,
+        patientDoctor,
+        patientWard,
+      ];
 
       const matchesSearch =
-        patient.name?.toLowerCase().includes(searchTerm) ||
-        patient.doctor?.toLowerCase().includes(searchTerm) ||
-        patient.patientCode?.toLowerCase().includes(searchTerm);
+        !searchTerm ||
+        searchableFields.some((field) =>
+          String(field || "").toLowerCase().includes(searchTerm)
+        );
 
       const matchesStatus =
         status === "ALL" || patient.status === status;
 
-      return matchesSearch && matchesStatus;
+      const matchesWard =
+        ward === "ALL" || patientWard === ward;
+
+      const matchesDepartment =
+        department === "ALL" || patientDepartment === department;
+
+      const matchesDoctor =
+        doctor === "ALL" || patientDoctor === doctor;
+
+      return (
+        matchesSearch &&
+        matchesStatus &&
+        matchesWard &&
+        matchesDepartment &&
+        matchesDoctor
+      );
     });
-  }, [patients, search, status]);
+  }, [patients, search, status, ward, department, doctor]);
 
   const handleSubmit = async (formData) => {
-    const success = editingPatient
-      ? await editPatient(editingPatient.id, formData)
-      : await createPatient(formData);
+    try {
+      const success = editingPatient
+        ? await editPatient(editingPatient.id, formData)
+        : await createPatient(formData);
 
-    if (success) {
-      toast.success(
-        editingPatient
-          ? "Patient updated successfully."
-          : "Patient registered successfully."
-      );
+      if (success) {
+        toast.success(
+          editingPatient
+            ? "Patient updated successfully."
+            : "Patient registered successfully."
+        );
 
-      setShowForm(false);
-      setEditingPatient(null);
-    } else {
-      toast.error("Unable to save patient. Please try again.");
+        setShowForm(false);
+        setEditingPatient(null);
+        return true;
+      }
+
+      toast.error("Unable to save patient. Please check the details.");
+      return false;
+    } catch (err) {
+      console.error("Patient save failed:", err);
+      return false;
     }
   };
 
-  const handleDischarge = async (patient) => {
-    const confirmed = window.confirm(
-      `Are you sure you want to discharge ${patient.name}?`
-    );
+  const handleInpatient = (patient) => {
+    navigate("/admissions/inpatient", {
+      state: {
+        patientId: patient.id,
+        action: "admit",
+      },
+    });
+  };
 
-    if (!confirmed) return;
+  const handleReadmission = (patient) => {
+    navigate("/admissions/inpatient", {
+      state: {
+        patientId: patient.id,
+        action: "readmit",
+      },
+    });
+  };
 
-    const success = await dischargePatientRecord(patient.id);
-
-    if (success) {
-      toast.success(`${patient.name} discharged successfully.`);
-    } else {
-      toast.error("Unable to discharge patient.");
-    }
+  const handleDischarge = (patient) => {
+    navigate("/admissions/discharge", {
+      state: {
+        patientId: patient.id,
+        action: "discharge",
+      },
+    });
   };
 
   const handleDelete = async (patient) => {
@@ -98,16 +199,9 @@ function Patients() {
     }
   };
 
-  const handleReadmissionSuccess = async () => {
-    setReadmittingPatient(null);
-
-    await fetchPatients();
-
-    toast.success("Patient readmitted successfully.");
-  };
-
   return (
     <div>
+      {/* Page Header */}
       <section className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
         <div>
           <p className="text-sm text-slate-500">
@@ -136,6 +230,7 @@ function Patients() {
         </button>
       </section>
 
+      {/* Patient Count */}
       <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex items-center gap-3">
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
@@ -154,15 +249,26 @@ function Patients() {
         </div>
       </section>
 
+      {/* Search and Filters */}
       <div className="mt-6">
         <PatientFilters
           search={search}
           setSearch={setSearch}
           status={status}
           setStatus={setStatus}
+          ward={ward}
+          setWard={setWard}
+          department={department}
+          setDepartment={setDepartment}
+          doctor={doctor}
+          setDoctor={setDoctor}
+          wards={filterOptions.wards}
+          departments={filterOptions.departments}
+          doctors={filterOptions.doctors}
         />
       </div>
 
+      {/* Patient List */}
       <div className="mt-5">
         {error && (
           <p className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
@@ -182,15 +288,15 @@ function Patients() {
               setEditingPatient(patient);
               setShowForm(true);
             }}
+            onInpatient={handleInpatient}
+            onReadmit={handleReadmission}
             onDischarge={handleDischarge}
-            onReadmit={(patient) => {
-              setReadmittingPatient(patient);
-            }}
             onDelete={handleDelete}
           />
         )}
       </div>
 
+      {/* Add/Edit Patient */}
       {showForm && (
         <PatientForm
           patient={editingPatient}
@@ -202,18 +308,11 @@ function Patients() {
         />
       )}
 
+      {/* Patient Details */}
       {selectedPatient && (
         <PatientDetails
           patient={selectedPatient}
           onClose={() => setSelectedPatient(null)}
-        />
-      )}
-
-      {readmittingPatient && (
-        <ReadmissionForm
-          patient={readmittingPatient}
-          onClose={() => setReadmittingPatient(null)}
-          onSuccess={handleReadmissionSuccess}
         />
       )}
     </div>

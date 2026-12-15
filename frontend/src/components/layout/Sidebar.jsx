@@ -16,9 +16,10 @@ import {
 const menuItems = [
   { label: "Overview", icon: LayoutDashboard, path: "/" },
   { label: "Patients", icon: Users, path: "/patients" },
-  { label: "Admissions", icon: ClipboardList, path: "/admissions" },
+  { label: "Admissions", icon: ClipboardList, path: "/admissions/inpatient" },
   { label: "Departments", icon: Building2, path: "/departments" },
   { label: "Wards", icon: BedDouble, path: "/wards" },
+  { label: "Beds", icon: BedDouble, path: "/beds" },
 ];
 
 function Sidebar({
@@ -27,6 +28,15 @@ function Sidebar({
   onToggleCollapse,
   onCloseMobile,
 }) {
+  const navClass = ({ isActive }) =>
+    `flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition ${
+      collapsed ? "lg:justify-center" : ""
+    } ${
+      isActive
+        ? "bg-teal-50 text-teal-700"
+        : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+    }`;
+
   return (
     <>
       {mobileOpen && (
@@ -61,7 +71,7 @@ function Sidebar({
                 JeevCare
               </h1>
               <p className="text-xs text-slate-400">
-                Patient Management
+                Simplifying Patient Care
               </p>
             </div>
           </div>
@@ -69,7 +79,7 @@ function Sidebar({
           <button
             type="button"
             onClick={onCloseMobile}
-            aria-label="Close menu"
+            aria-label="Close sidebar"
             className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden"
           >
             <X size={19} />
@@ -115,15 +125,7 @@ function Sidebar({
                 end={path === "/"}
                 title={collapsed ? label : undefined}
                 onClick={onCloseMobile}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition ${
-                    collapsed ? "lg:justify-center" : ""
-                  } ${
-                    isActive
-                      ? "bg-teal-50 text-teal-700"
-                      : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
-                  }`
-                }
+                className={navClass}
               >
                 <Icon size={19} className="shrink-0" />
                 <span className={collapsed ? "lg:hidden" : ""}>
@@ -135,18 +137,17 @@ function Sidebar({
         </div>
 
         <div className="mt-auto pt-8">
-          <button
-            type="button"
+          <NavLink
+            to="/settings"
             title={collapsed ? "Settings" : undefined}
-            className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-500 transition hover:bg-slate-50 ${
-              collapsed ? "lg:justify-center" : ""
-            }`}
+            onClick={onCloseMobile}
+            className={navClass}
           >
             <Settings size={19} className="shrink-0" />
             <span className={collapsed ? "lg:hidden" : ""}>
               Settings
             </span>
-          </button>
+          </NavLink>
 
           <div
             className={`mt-5 rounded-2xl bg-teal-50 p-4 ${

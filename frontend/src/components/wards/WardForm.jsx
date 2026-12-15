@@ -33,7 +33,6 @@ function WardForm({
     departmentId: "",
     floor: "",
     baseDailyRate: "",
-    totalCapacity: "",
   });
 
   const [formError, setFormError] = useState("");
@@ -53,7 +52,6 @@ function WardForm({
       departmentId: departmentId.toString(),
       floor: ward?.floor ?? "",
       baseDailyRate: ward?.baseDailyRate ?? "",
-      totalCapacity: ward?.totalCapacity ?? "",
     });
 
     setFormError("");
@@ -73,7 +71,6 @@ function WardForm({
 
     const wardNumber = formData.wardNumber.trim();
     const wardName = formData.wardName.trim();
-    const totalCapacity = Number(formData.totalCapacity);
 
     const baseDailyRate =
       formData.baseDailyRate === ""
@@ -82,11 +79,6 @@ function WardForm({
 
     if (!wardNumber || !wardName || !formData.wardType) {
       setFormError("Please complete all required fields.");
-      return;
-    }
-
-    if (!Number.isInteger(totalCapacity) || totalCapacity <= 0) {
-      setFormError("Total bed capacity must be a positive whole number.");
       return;
     }
 
@@ -109,7 +101,6 @@ function WardForm({
         : null,
       floor: formData.floor.trim() || null,
       baseDailyRate,
-      totalCapacity,
     });
   };
 
@@ -237,24 +228,6 @@ function WardForm({
 
             <div>
               <label className="mb-2 block text-sm font-medium text-slate-700">
-                Total Bed Capacity <span className="text-rose-500">*</span>
-              </label>
-
-              <input
-                type="number"
-                name="totalCapacity"
-                value={formData.totalCapacity}
-                onChange={handleChange}
-                placeholder="e.g. 20"
-                min="1"
-                step="1"
-                required
-                className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10"
-              />
-            </div>
-
-            <div className="sm:col-span-2">
-              <label className="mb-2 block text-sm font-medium text-slate-700">
                 Base Daily Rate
               </label>
 
@@ -273,6 +246,13 @@ function WardForm({
                 Optional. Enter the base accommodation charge per day.
               </p>
             </div>
+          </div>
+
+          <div className="rounded-xl bg-teal-50 px-4 py-3">
+            <p className="text-sm text-teal-800">
+              Room numbers and bed capacity will be configured separately
+              through Bed Management.
+            </p>
           </div>
 
           {formError && (
