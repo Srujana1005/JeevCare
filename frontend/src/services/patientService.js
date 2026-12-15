@@ -1,19 +1,22 @@
 
 import axios from "axios";
 
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:8080";
+
 const API = axios.create({
-  baseURL: "http://localhost:8080/api/patients",
+  baseURL: `${API_BASE_URL}/api/patients`,
   headers: {
     "Content-Type": "application/json",
   },
 });
 
 const departmentAPI = axios.create({
-  baseURL: "http://localhost:8080/api/departments",
+  baseURL: `${API_BASE_URL}/api/departments`,
 });
 
 const doctorAPI = axios.create({
-  baseURL: "http://localhost:8080/api/doctors",
+  baseURL: `${API_BASE_URL}/api/doctors`,
 });
 
 // Patient APIs

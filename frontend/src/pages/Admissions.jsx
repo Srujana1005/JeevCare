@@ -21,10 +21,11 @@ import { getActiveWards } from "../services/wardService";
 import { getAllBeds } from "../services/bedService";
 
 const API = axios.create({
-  baseURL: "http://localhost:8080/api",
+  baseURL: `${
+    import.meta.env.VITE_API_BASE_URL || "http://localhost:8080"
+  }/api`,
   headers: { "Content-Type": "application/json" },
 });
-
 const inputClass =
   "w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 outline-none transition focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10 disabled:cursor-not-allowed disabled:bg-slate-50";
 
