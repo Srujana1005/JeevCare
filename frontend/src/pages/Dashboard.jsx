@@ -7,7 +7,6 @@ import {
   Plus,
 } from "lucide-react";
 
-import DashboardLayout from "../components/layout/DashboardLayout";
 import StatCard from "../components/dashboard/StatCard";
 import RecentPatients from "../components/dashboard/RecentPatients";
 
@@ -40,7 +39,8 @@ function Dashboard() {
   ];
 
   return (
-    <DashboardLayout>
+    <div>
+    
       <section className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
         <div>
           <p className="text-sm text-slate-500">Welcome back</p>
@@ -76,7 +76,7 @@ function Dashboard() {
       <p className="mt-8 text-center text-xs text-slate-400">
         JeevCare · Patient Management System
       </p>
-    </DashboardLayout>
+   </div>
   );
 }
 

@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { Plus, Users } from "lucide-react";
 import { toast } from "sonner";
 
-import DashboardLayout from "../components/layout/DashboardLayout";
+
 import PatientFilters from "../components/patients/PatientFilters";
 import PatientTable from "../components/patients/PatientTable";
 import PatientForm from "../components/patients/PatientForm";
@@ -107,7 +107,7 @@ function Patients() {
   };
 
   return (
-    <DashboardLayout>
+    <div>
       <section className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
         <div>
           <p className="text-sm text-slate-500">
@@ -216,7 +216,7 @@ function Patients() {
           onSuccess={handleReadmissionSuccess}
         />
       )}
-    </DashboardLayout>
+    </div>
   );
 }
 
