@@ -103,13 +103,6 @@ public class WardService {
                     );
                 });
 
-        long existingBeds = bedRepository.countByWardId(id);
-
-        if (request.getTotalCapacity() < existingBeds) {
-            throw new IllegalArgumentException(
-                    "Total capacity cannot be less than the number of registered beds"
-            );
-        }
 
         updateWardFields(ward, request);
 
@@ -159,7 +152,8 @@ public class WardService {
         );
 
         ward.setBaseDailyRate(request.getBaseDailyRate());
-        ward.setTotalCapacity(request.getTotalCapacity());
+   
+        ward.setTotalCapacity(0);
 
         if (request.getDepartmentId() == null) {
             ward.setDepartment(null);
@@ -202,12 +196,7 @@ public class WardService {
             throw new IllegalArgumentException("Ward type is required");
         }
 
-        if (request.getTotalCapacity() == null ||
-                request.getTotalCapacity() <= 0) {
-            throw new IllegalArgumentException(
-                    "Total capacity must be greater than zero"
-            );
-        }
+      
 
         if (request.getBaseDailyRate() != null &&
                 request.getBaseDailyRate().signum() < 0) {
@@ -244,7 +233,9 @@ public class WardService {
 
         response.setFloor(ward.getFloor());
         response.setBaseDailyRate(ward.getBaseDailyRate());
-        response.setTotalCapacity(ward.getTotalCapacity());
+        response.setTotalCapacity(
+                Math.toIntExact(bedRepository.countByWardId(ward.getId()))
+        );
 
         response.setOccupiedBeds(
                 bedRepository.countByWardIdAndStatus(

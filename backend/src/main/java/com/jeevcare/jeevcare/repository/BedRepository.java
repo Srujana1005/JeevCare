@@ -13,13 +13,16 @@ public interface BedRepository extends JpaRepository<Bed, Long> {
 
     Optional<Bed> findByBedCode(String bedCode);
 
+    List<Bed> findByWardIdOrderByRoomNumberAscBedNumberAsc(Long wardId);
+
+    List<Bed> findByWardIdAndRoomNumberIgnoreCaseOrderByBedNumberAsc(
+            Long wardId, String roomNumber);
+
     List<Bed> findByWardIdAndStatusOrderByRoomNumberAscBedNumberAsc(
             Long wardId, BedStatus status);
 
     List<Bed> findByWardIdAndStatusOrderByBedNumberAsc(
-        Long wardId,
-        BedStatus status
-    );
+            Long wardId, BedStatus status);
 
     boolean existsByWardIdAndRoomNumberIgnoreCaseAndBedNumberIgnoreCase(
             Long wardId, String roomNumber, String bedNumber);

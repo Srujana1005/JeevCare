@@ -11,7 +11,6 @@ public class WardRequest {
     private Long departmentId;
     private String floor;
     private BigDecimal baseDailyRate;
-    private Integer totalCapacity;
 
     public WardRequest() {
     }
@@ -62,13 +61,5 @@ public class WardRequest {
 
     public void setBaseDailyRate(BigDecimal baseDailyRate) {
         this.baseDailyRate = baseDailyRate;
-    }
-
-    public Integer getTotalCapacity() {
-        return totalCapacity;
-    }
-
-    public void setTotalCapacity(Integer totalCapacity) {
-        this.totalCapacity = totalCapacity;
     }
 }

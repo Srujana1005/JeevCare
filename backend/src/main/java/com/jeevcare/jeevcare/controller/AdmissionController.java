@@ -1,3 +1,4 @@
+
 package com.jeevcare.jeevcare.controller;
 
 import java.util.List;
@@ -6,9 +7,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.jeevcare.jeevcare.dto.AdmissionRequest;
 import com.jeevcare.jeevcare.dto.AdmissionResponse;
 import com.jeevcare.jeevcare.service.AdmissionService;
-
+import com.jeevcare.jeevcare.dto.DashboardSummaryResponse;
 @RestController
 @RequestMapping("/api/admissions")
 @CrossOrigin(origins = "http://localhost:5173")
@@ -25,17 +27,22 @@ public class AdmissionController {
             @PathVariable Long patientId) {
 
         return ResponseEntity.ok(
-                admissionService.getPatientAdmissionHistory(patientId)
+                admissionService.getPatientAdmissionHistory(patientId));
+    }
+    @GetMapping("/dashboard-summary")
+    public ResponseEntity<DashboardSummaryResponse> getDashboardSummary() {
+
+        return ResponseEntity.ok(
+                admissionService.getDashboardSummary()
         );
     }
-
     @PostMapping("/readmit/{patientCode}")
     public ResponseEntity<AdmissionResponse> readmitPatient(
             @PathVariable String patientCode,
-            @RequestBody com.jeevcare.jeevcare.entity.Admission admissionDetails) {
+            @RequestBody AdmissionRequest request) {
 
         AdmissionResponse admission =
-                admissionService.createAdmission(patientCode, admissionDetails);
+                admissionService.createAdmission(patientCode, request);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(admission);
     }

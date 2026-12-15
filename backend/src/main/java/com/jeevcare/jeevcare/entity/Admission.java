@@ -1,9 +1,9 @@
+
 package com.jeevcare.jeevcare.entity;
 
 import java.time.LocalDate;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 @Entity
@@ -20,19 +20,22 @@ public class Admission {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "patient_id", nullable = false)
     private Patient patient;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "bed_id", nullable = true)
+    private Bed bed;
 
     @NotNull
     private LocalDate admissionDate;
 
     private LocalDate dischargeDate;
 
-    @NotBlank
+    @Column(nullable = false)
     private String ward;
 
-    @NotBlank
+    @Column(nullable = false)
     private String department;
 
-    @NotBlank
+    @Column(nullable = false)
     private String doctor;
 
     @Column(nullable = false)
@@ -63,6 +66,14 @@ public class Admission {
 
     public void setPatient(Patient patient) {
         this.patient = patient;
+    }
+
+    public Bed getBed() {
+        return bed;
+    }
+
+    public void setBed(Bed bed) {
+        this.bed = bed;
     }
 
     public LocalDate getAdmissionDate() {
