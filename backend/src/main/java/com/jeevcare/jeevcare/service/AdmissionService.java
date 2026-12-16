@@ -50,7 +50,7 @@ public class AdmissionService {
     @Transactional(readOnly = true)
     public DashboardSummaryResponse getDashboardSummary() {
 
-        long totalPatients = patientRepository.count();
+    	long totalPatients = patientRepository.findAllByDeletedFalse().size();
         long currentlyAdmitted = admissionRepository.countByStatus("ADMITTED");
         long discharged = admissionRepository.countByStatus("DISCHARGED");
         long todaysAdmissions = admissionRepository.countByAdmissionDate(LocalDate.now());
@@ -91,9 +91,11 @@ public class AdmissionService {
         }
 
         Patient patient = patientRepository
-                .findByPatientCode(patientCode.trim())
+                .findByPatientCodeAndDeletedFalse(patientCode.trim())
                 .orElseThrow(() ->
-                        new RuntimeException("Patient not found: " + patientCode));
+                        new RuntimeException(
+                                "Patient not found or has been deleted: " + patientCode
+                        ));
 
         boolean alreadyAdmitted =
                 admissionRepository.existsByPatientIdAndStatus(

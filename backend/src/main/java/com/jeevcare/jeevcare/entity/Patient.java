@@ -35,6 +35,7 @@ public class Patient {
     @NotBlank(message = "Gender is required")
     @Column(nullable = false)
     private String gender;
+
     @NotBlank(message = "Ward is required")
     @Column(name = "ward")
     private String ward;
@@ -51,9 +52,13 @@ public class Patient {
     @PastOrPresent(message = "Admission date cannot be in the future")
     @Column(name = "admission_date")
     private LocalDate admissionDate;
+
     @NotBlank(message = "Patient status is required")
     @Column(nullable = false)
     private String status = "OUTPATIENT";
+
+    @Column(name = "is_deleted", nullable = false)
+    private boolean deleted = false;
 
     public Patient() {
     }
@@ -136,5 +141,13 @@ public class Patient {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public boolean isDeleted() {
+        return deleted;
+    }
+
+    public void setDeleted(boolean deleted) {
+        this.deleted = deleted;
     }
 }

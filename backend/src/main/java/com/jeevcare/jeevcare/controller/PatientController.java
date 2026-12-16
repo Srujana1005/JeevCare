@@ -73,4 +73,16 @@ public class PatientController {
     public ResponseEntity<Patient> dischargePatient(@PathVariable Long id) {
         return ResponseEntity.ok(patientService.dischargePatient(id));
     }
+    
+ // Get all deleted patients
+    @GetMapping("/deleted")
+    public ResponseEntity<List<Patient>> getDeletedPatients() {
+        return ResponseEntity.ok(patientService.getDeletedPatients());
+    }
+
+    // Restore a deleted patient
+    @PatchMapping("/{id}/restore")
+    public ResponseEntity<Patient> restorePatient(@PathVariable Long id) {
+        return ResponseEntity.ok(patientService.restorePatient(id));
+    }
 }

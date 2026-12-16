@@ -23,7 +23,7 @@ public class Ward {
     @Column(nullable = false, length = 100)
     private String wardName;
 
-    @Column(nullable = false, length = 30)
+    @Column(nullable = false, length = 100)
     private String wardType;
 
     @ManyToOne(fetch = FetchType.LAZY)
