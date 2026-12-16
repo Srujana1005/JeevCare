@@ -11,13 +11,17 @@ import {
   ChevronLeft,
   ChevronRight,
   X,
+  Trash2,
+  Stethoscope,
 } from "lucide-react";
 
 const menuItems = [
   { label: "Overview", icon: LayoutDashboard, path: "/" },
   { label: "Patients", icon: Users, path: "/patients" },
+  { label: "Deleted Patients", icon: Trash2, path: "/patients/deleted" },
   { label: "Admissions", icon: ClipboardList, path: "/admissions/inpatient" },
   { label: "Departments", icon: Building2, path: "/departments" },
+  { label: "Doctors", icon: Stethoscope, path: "/doctors" },
   { label: "Wards", icon: BedDouble, path: "/wards" },
   { label: "Beds", icon: BedDouble, path: "/beds" },
 ];
@@ -122,7 +126,11 @@ function Sidebar({
               <NavLink
                 key={path}
                 to={path}
-                end={path === "/"}
+                end={
+                  path === "/" ||
+                  path === "/patients" ||
+                  path === "/patients/deleted"
+                }
                 title={collapsed ? label : undefined}
                 onClick={onCloseMobile}
                 className={navClass}

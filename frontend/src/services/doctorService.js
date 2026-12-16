@@ -21,3 +21,12 @@ export const getActiveDoctorsByDepartment = (departmentId) =>
   API.get(`/department/${departmentId}/active`);
 
 export const getDoctorById = (id) => API.get(`/${id}`);
+
+export const createDoctor = (doctor) =>
+  API.post("", doctor);
+
+export const updateDoctor = (id, doctor) =>
+  API.put(`/${id}`, doctor);
+
+export const updateDoctorStatus = (id, status) =>
+  API.put(`/${id}/status`, { status });

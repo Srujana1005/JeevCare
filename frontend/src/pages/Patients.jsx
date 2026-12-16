@@ -10,6 +10,7 @@ import PatientForm from "../components/patients/PatientForm";
 import PatientDetails from "../components/patients/PatientDetails";
 
 import usePatients from "../hooks/usePatients";
+import { getAllWards } from "../services/wardService";
 
 const getText = (value) => {
   if (!value) return "";
@@ -40,9 +41,36 @@ function Patients() {
   const [department, setDepartment] = useState("ALL");
   const [doctor, setDoctor] = useState("ALL");
 
+  const [wardOptions, setWardOptions] = useState([]);
+
   const [showForm, setShowForm] = useState(false);
   const [selectedPatient, setSelectedPatient] = useState(null);
   const [editingPatient, setEditingPatient] = useState(null);
+
+  // Load all wards directly from Ward API
+  useEffect(() => {
+    const loadWards = async () => {
+      try {
+        const response = await getAllWards();
+        const data = response.data;
+
+        const wards = Array.isArray(data)
+          ? data
+          : data?.data || [];
+
+        setWardOptions(
+          wards
+            .map((item) => getText(item.wardName))
+            .filter(Boolean)
+            .sort((a, b) => a.localeCompare(b))
+        );
+      } catch (error) {
+        console.error("Failed to load ward filters:", error);
+      }
+    };
+
+    loadWards();
+  }, []);
 
   // Receive patient selected from Navbar search
   useEffect(() => {
@@ -69,17 +97,18 @@ function Patients() {
     });
   }, [location.state, location.pathname, navigate, patients, loading]);
 
-  // Generate filter options from patient records
+  // Generate department and doctor filter options from patient records
   const filterOptions = useMemo(() => {
     const uniqueValues = (key) =>
-      [...new Set(
-        patients
-          .map((patient) => getText(patient[key]).trim())
-          .filter(Boolean)
-      )].sort((a, b) => a.localeCompare(b));
+      [
+        ...new Set(
+          patients
+            .map((patient) => getText(patient[key]).trim())
+            .filter(Boolean)
+        ),
+      ].sort((a, b) => a.localeCompare(b));
 
     return {
-      wards: uniqueValues("ward"),
       departments: uniqueValues("department"),
       doctors: uniqueValues("doctor"),
     };
@@ -262,7 +291,7 @@ function Patients() {
           setDepartment={setDepartment}
           doctor={doctor}
           setDoctor={setDoctor}
-          wards={filterOptions.wards}
+          wards={wardOptions}
           departments={filterOptions.departments}
           doctors={filterOptions.doctors}
         />
