@@ -103,7 +103,6 @@ public class WardService {
                     );
                 });
 
-
         updateWardFields(ward, request);
 
         return mapToResponse(wardRepository.save(ward));
@@ -139,43 +138,44 @@ public class WardService {
         return mapToResponse(wardRepository.save(ward));
     }
 
+    private void updateWardFields(Ward ward, WardRequest request) {
 
-private void updateWardFields(Ward ward, WardRequest request) {
+        ward.setWardNumber(request.getWardNumber().trim());
+        ward.setWardName(request.getWardName().trim());
+        ward.setWardType(request.getWardType().trim().toUpperCase());
 
-    ward.setWardNumber(request.getWardNumber().trim());
-    ward.setWardName(request.getWardName().trim());
-    ward.setWardType(request.getWardType().trim().toUpperCase());
+        ward.setFloor(
+                request.getFloor() == null || request.getFloor().isBlank()
+                        ? null
+                        : request.getFloor().trim()
+        );
 
-    ward.setFloor(
-            request.getFloor() == null || request.getFloor().isBlank()
-                    ? null
-                    : request.getFloor().trim()
-    );
+        ward.setBaseDailyRate(request.getBaseDailyRate());
 
-    ward.setBaseDailyRate(request.getBaseDailyRate());
-
-    // Do not reset total capacity.
-    // Capacity is calculated from the actual beds assigned to this ward.
-
-    if (request.getDepartmentId() == null) {
-        ward.setDepartment(null);
-    } else {
-        Department department = departmentRepository
-                .findById(request.getDepartmentId())
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Department not found"
-                ));
-
-        if (!"ACTIVE".equalsIgnoreCase(department.getStatus())) {
-            throw new IllegalArgumentException(
-                    "Cannot assign an inactive department to a ward"
-            );
+        // Initialize capacity only when creating a new ward.
+        // Preserve existing capacity when updating a ward.
+        if (ward.getId() == null) {
+            ward.setTotalCapacity(0);
         }
 
-        ward.setDepartment(department);
-    }
-}
+        if (request.getDepartmentId() == null) {
+            ward.setDepartment(null);
+        } else {
+            Department department = departmentRepository
+                    .findById(request.getDepartmentId())
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "Department not found"
+                    ));
 
+            if (!"ACTIVE".equalsIgnoreCase(department.getStatus())) {
+                throw new IllegalArgumentException(
+                        "Cannot assign an inactive department to a ward"
+                );
+            }
+
+            ward.setDepartment(department);
+        }
+    }
 
     private void validateWardRequest(WardRequest request) {
 
@@ -197,8 +197,6 @@ private void updateWardFields(Ward ward, WardRequest request) {
                 request.getWardType().isBlank()) {
             throw new IllegalArgumentException("Ward type is required");
         }
-
-      
 
         if (request.getBaseDailyRate() != null &&
                 request.getBaseDailyRate().signum() < 0) {
@@ -235,6 +233,7 @@ private void updateWardFields(Ward ward, WardRequest request) {
 
         response.setFloor(ward.getFloor());
         response.setBaseDailyRate(ward.getBaseDailyRate());
+
         response.setTotalCapacity(
                 Math.toIntExact(bedRepository.countByWardId(ward.getId()))
         );
