@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
-
+import { getAllWards } from "../../services/wardService";
 
 const WARD_CATEGORIES = [
   { name: "General Ward", type: "Basic Inpatient / Multi-bed Care" },
@@ -28,7 +28,6 @@ const WARD_CATEGORIES = [
   { name: "Palliative Care / Hospice Ward", type: "End-of-Life & Comfort Care" },
 ];
 
-
 const LEGACY_WARDS = [
   "Dermatology Ward",
   "ENT Ward",
@@ -47,6 +46,7 @@ function WardForm({ ward, departments = [], onClose, onSubmit, submitting }) {
   });
 
   const [formError, setFormError] = useState("");
+  const [checkingWardNumber, setCheckingWardNumber] = useState(false);
 
   const isEditing = Boolean(ward);
 
@@ -77,9 +77,13 @@ function WardForm({ ward, departments = [], onClose, onSubmit, submitting }) {
           }
         : {}),
     }));
+
+    if (name === "wardNumber") {
+      setFormError("");
+    }
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
     const wardNumber = formData.wardNumber.trim();
@@ -103,18 +107,48 @@ function WardForm({ ward, departments = [], onClose, onSubmit, submitting }) {
       return;
     }
 
-    setFormError("");
+    try {
+      setCheckingWardNumber(true);
+      setFormError("");
 
-    onSubmit({
-      wardNumber,
-      wardName,
-      wardType: formData.wardType,
-      departmentId: formData.departmentId
-        ? Number(formData.departmentId)
-        : null,
-      floor: formData.floor.trim() || null,
-      baseDailyRate,
-    });
+      const response = await getAllWards();
+
+      const wards = Array.isArray(response.data)
+        ? response.data
+        : response.data?.data || [];
+
+      const isDuplicate = wards.some(
+        (item) =>
+          item.wardNumber?.trim().toLowerCase() ===
+            wardNumber.toLowerCase() &&
+          String(item.id) !== String(ward?.id)
+      );
+
+      if (isDuplicate) {
+        setFormError(
+          "This ward number already exists. Please enter a unique ward number."
+        );
+        return;
+      }
+
+      onSubmit({
+        wardNumber,
+        wardName,
+        wardType: formData.wardType,
+        departmentId: formData.departmentId
+          ? Number(formData.departmentId)
+          : null,
+        floor: formData.floor.trim() || null,
+        baseDailyRate,
+      });
+    } catch (error) {
+      console.error("Ward number validation failed:", error);
+      setFormError(
+        "Unable to verify ward number. Please try again."
+      );
+    } finally {
+      setCheckingWardNumber(false);
+    }
   };
 
   const isLegacyWard =
@@ -137,7 +171,7 @@ function WardForm({ ward, departments = [], onClose, onSubmit, submitting }) {
           <button
             type="button"
             onClick={onClose}
-            disabled={submitting}
+            disabled={submitting || checkingWardNumber}
             className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
           >
             <X size={18} />
@@ -272,7 +306,7 @@ function WardForm({ ward, departments = [], onClose, onSubmit, submitting }) {
             <button
               type="button"
               onClick={onClose}
-              disabled={submitting}
+              disabled={submitting || checkingWardNumber}
               className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50"
             >
               Cancel
@@ -280,14 +314,16 @@ function WardForm({ ward, departments = [], onClose, onSubmit, submitting }) {
 
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || checkingWardNumber}
               className="rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {submitting
-                ? "Please Wait..."
-                : isEditing
-                  ? "Save Changes"
-                  : "Register Ward"}
+              {checkingWardNumber
+                ? "Checking..."
+                : submitting
+                  ? "Please Wait..."
+                  : isEditing
+                    ? "Save Changes"
+                    : "Register Ward"}
             </button>
           </div>
         </form>
