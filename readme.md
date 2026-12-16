@@ -325,7 +325,8 @@ JeevCare uses TiDB Cloud for persistent data storage. The backend uses Spring Da
 
 ### Patient List and Filters
 
-![Patient List and Filters](https://github.com/user-attachments/assets/86c1c78a-1e14-4cbd-9c4a-f3d25acde3b4)
+<img width="1917" height="966" alt="Patient List and Filters" src="https://github.com/user-attachments/assets/38814341-b32f-4825-bad4-5d57c4980d99" />
+
 
 ### Patient Details and History
 ![Patient Details](https://github.com/user-attachments/assets/1bd699a8-5260-4419-89f2-40561f3c08ea)
