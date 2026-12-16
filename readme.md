@@ -315,41 +315,39 @@ JeevCare uses TiDB Cloud for persistent data storage. The backend uses Spring Da
 - Database: TiDB Cloud
 
 **Live Application:** https://jeev-care.vercel.app/
+## Application Screenshots
 
-# Application Screenshots
+### Dashboard
+![JeevCare Dashboard](https://github.com/user-attachments/assets/52757ff6-30e6-4a95-bfc9-08a0008a2a57)
 
-- Dashboard
-- <img width="1917" height="978" alt="image" src="https://github.com/user-attachments/assets/52757ff6-30e6-4a95-bfc9-08a0008a2a57" />
+### Patient Registration
+![Patient Registration](https://github.com/user-attachments/assets/6c1f1859-0374-4ea9-a3da-2c0a9983e058)
 
-- Patient registration
-- <img width="1911" height="952" alt="image" src="https://github.com/user-attachments/assets/6c1f1859-0374-4ea9-a3da-2c0a9983e058" />
+### Patient List and Filters
+![Patient List](https://github.com/user-attachments/assets/86c1c78a-1e14-4cbd-9c4a-f3d25acde3b4)
 
-- Patient list and filters
-- <img width="1917" height="972" alt="image" src="https://github.com/user-attachments/assets/86c1c78a-1e14-4c15-8e3d-63145f332c83" />
+### Patient Details and History
+![Patient Details](https://github.com/user-attachments/assets/1bd699a8-5260-4419-89f2-40561f3c08ea)
 
-- Patient details and history
-- <img width="1917" height="957" alt="image" src="https://github.com/user-attachments/assets/1bd699a8-5260-4419-89f2-40561f3c08ea" />
+### Admission Workflow
+![Admission Workflow](https://github.com/user-attachments/assets/1d11669e-2b7c-4cbd-9c36-ba55d9797192)
 
-- Admission workflow
-- <img width="1916" height="962" alt="image" src="https://github.com/user-attachments/assets/1d11669e-2b7c-4cbd-9c36-ba55d9797192" />
+### Ward, Room and Bed Selection
+![Ward Selection](https://github.com/user-attachments/assets/60ecebad-bfa2-4757-a052-06879c232e23)
 
-- Ward, room and bed selection
-- <img width="1917" height="977" alt="image" src="https://github.com/user-attachments/assets/60ecebad-bfa2-4757-a052-06879c232e23" />
-<img width="1917" height="987" alt="image" src="https://github.com/user-attachments/assets/56f9e6b8-245a-447f-90f7-289471ed7528" />
+![Room and Bed Selection](https://github.com/user-attachments/assets/56f9e6b8-245a-447f-90f7-289471ed7528)
 
+### Discharge and Readmission
+![Discharge](https://github.com/user-attachments/assets/f6d82b7e-00f6-4c56-a601-f223544a6023)
 
-- Discharge and readmission
-- <img width="1917" height="917" alt="image" src="https://github.com/user-attachments/assets/f6d82b7e-00f6-4c56-a601-f223544a6023" />
+### Patient Delete and Restore
+![Delete and Restore](https://github.com/user-attachments/assets/80df45a8-e934-461b-85f9-bcde9d4e4b12)
 
-- Delete and restore
-- <img width="1917" height="981" alt="image" src="https://github.com/user-attachments/assets/80df45a8-e934-461b-85f9-bcde9d4e4b12" />
+### Notifications
+![Notifications](https://github.com/user-attachments/assets/282cd82c-6dcd-4fb8-9c4a-f3d25acde3b4)
 
-- Notifications
-- <img width="1917" height="966" alt="image" src="https://github.com/user-attachments/assets/282cd82c-6dcd-4fb8-9c4a-f3d25acde3b4" />
-
-- Application settings
-- <img width="1917" height="972" alt="image" src="https://github.com/user-attachments/assets/c8282c2b-cafb-4320-9e3d-c51010bc7f52" />
-
+### Application Settings
+![Application Settings](https://github.com/user-attachments/assets/c8282c2b-cafb-4320-9e3d-c51010bc7f52)
 
 # Author
 
